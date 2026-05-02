@@ -1,0 +1,58 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Common Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function getUserData(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data;
+    }
+
+    function isDoctor() {
+      return isSignedIn() && getUserData(request.auth.uid).role == 'doctor';
+    }
+
+    function hasAccess(patientId) {
+      let doctorAccess = exists(/databases/$(database)/documents/accessControl/$(request.auth.uid + '_' + patientId));
+      return isOwner(patientId) || (isDoctor() && doctorAccess);
+    }
+
+    // Users Collection
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId) || (isDoctor() && hasAccess(userId));
+    }
+
+    // Records Collection
+    match /records/{recordId} {
+      allow read: if isSignedIn() && hasAccess(resource.data.patientId);
+      allow create: if isSignedIn() && (isOwner(request.resource.data.patientId) || isDoctor());
+      allow update, delete: if isSignedIn() && isOwner(resource.data.patientId);
+    }
+
+    // Access Control
+    match /accessControl/{accessId} {
+      allow read: if isSignedIn() && (isOwner(resource.data.patientId) || isOwner(resource.data.doctorId));
+      allow write: if isSignedIn() && isOwner(request.resource.data.patientId);
+    }
+
+    // Reminders
+    match /reminders/{reminderId} {
+      allow read, write: if isSignedIn() && isOwner(resource.data.userId || request.resource.data.userId);
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User profile information for patients and doctors",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["patient", "doctor", "admin"] },
+        "bloodGroup": { "type": "string" },
+        "diseases": { "type": "array", "items": { "type": "string" } },
+        "allergies": { "type": "array", "items": { "type": "string" } },
+        "medicalHistory": { "type": "array", "items": { "type": "object" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "MedicalRecord": {
+      "title": "Medical Record",
+      "description": "Prescriptions, reports, and other medical documents",
+      "type": "object",
+      "properties": {
+        "patientId": { "type": "string" },
+        "creatorId": { "type": "string" },
+        "type": { "type": "string", "enum": ["prescription", "report", "lab_result", "other"] },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "fileUrl": { "type": "string" },
+        "fileName": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["patientId", "type", "title"]
+    },
+    "AccessRule": {
+      "title": "Access Rule",
+      "description": "Sharing permissions between patients and doctors",
+      "type": "object",
+      "properties": {
+        "patientId": { "type": "string" },
+        "doctorId": { "type": "string" },
+        "permissions": { "type": "string", "enum": ["view", "edit"] },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["patientId", "doctorId", "permissions"]
+    },
+    "Reminder": {
+      "title": "Medicine Reminder",
+      "description": "Medicine intake schedule",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "medicineName": { "type": "string" },
+        "dosage": { "type": "string" },
+        "time": { "type": "string" },
+        "frequency": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "medicineName", "time"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "User",
+      "description": "Global user profiles"
+    },
+    "records/{recordId}": {
+      "schema": "MedicalRecord",
+      "description": "Medical documents and prescriptions"
+    },
+    "accessControl/{accessId}": {
+      "schema": "AccessRule",
+      "description": "Permissions mapping patients to doctors"
+    },
+    "reminders/{reminderId}": {
+      "schema": "Reminder",
+      "description": "Medicine intake schedules"
+    }
+  }
+}

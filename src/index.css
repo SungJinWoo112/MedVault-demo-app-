@@ -1,0 +1,58 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap');
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", ui-serif, Georgia, serif;
+  
+  --color-bg-deep: #0a0a0c;
+  --color-bg-card: #111114;
+  --color-brand-emerald: #10b981;
+  --color-border-subtle: rgba(255, 255, 255, 0.05);
+  --color-border-muted: rgba(255, 255, 255, 0.1);
+}
+
+@layer base {
+  body {
+    @apply bg-bg-deep text-slate-300 selection:bg-emerald-500/30 selection:text-white overflow-x-hidden antialiased;
+  }
+  
+  h1, h2, h3, h4, .font-serif {
+    @apply font-serif;
+  }
+}
+
+/* Custom Scrollbar for Dark Theme */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-white/10 rounded-full;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-white/20;
+}
+
+/* AI Chat Markdown Customization for Dark Theme */
+.markdown-body {
+  @apply space-y-3 text-slate-300;
+}
+
+.markdown-body strong {
+  @apply font-bold text-white;
+}
+
+.markdown-body ul {
+  @apply list-disc pl-5 my-2 text-slate-400;
+}
+
+.markdown-body code {
+  @apply bg-white/5 px-1.5 py-0.5 rounded text-emerald-400 font-mono text-xs;
+}
+
